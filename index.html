@@ -188,6 +188,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica 
     <div class="home-title">宋 Ultra</div>
     <div class="home-subtitle">AI 沉浸式看车 · 方言 · 场景 · 智能推荐</div>
     <button class="home-enter" onclick="showContent()">进入展厅 →</button>
+    <div style="margin-top:14px"><button onclick="showVideo('overview')" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:6px 18px;border-radius:16px;font-size:12px;cursor:pointer">▶ 功能总览视频</button></div>
     <div class="home-stats">
       <div class="home-stat"><div class="home-stat-val">710km</div><div class="home-stat-label">CLTC续航</div></div>
       <div class="home-stat"><div class="home-stat-val">5min</div><div class="home-stat-label">充至70%</div></div>
@@ -538,6 +539,27 @@ function selectRoute(el,key){
 
 // 视频弹窗
 const videos={
+  overview:{
+    title:'网站功能总览',duration:'50s',
+    spec:'<h4>视频信息</h4>'+
+    '<div class="video-spec-row"><div class="video-spec-label">对应模块</div><div class="video-spec-val">网站首页 / 整体</div></div>'+
+    '<div class="video-spec-row"><div class="video-spec-label">放置位置</div><div class="video-spec-val">首页"进入展厅"按钮下方</div></div>'+
+    '<div class="video-spec-row"><div class="video-spec-label">视频目的</div><div class="video-spec-val">展示网站整体能做什么，演示完整用户操作流程</div></div>'+
+    '<div class="video-spec-row"><div class="video-spec-label">时长</div><div class="video-spec-val">50秒</div></div>'+
+    '<div class="video-spec-narration"><strong>画面内容（按时间线）：</strong><br>'+
+    '0-8s：首页展示→点击"进入展厅"<br>'+
+    '8-16s：车辆特征→点击展开一个特点卡片<br>'+
+    '16-26s：AI选车→点击预设问题→AI分析→推荐结果<br>'+
+    '26-36s：营销创新→切换方言→切换路线<br>'+
+    '36-44s：回到首页，完整流程回顾<br>'+
+    '44-50s：字幕总结"看车·选车·用车，一站搞定"<br>'+
+    '<strong>操作动作：</strong>点击进入→浏览特征→AI提问→查看推荐→切换方言/路线<br>'+
+    '<strong>旁白：</strong>"从看车到选车，从了解到体验，AI全程帮你"<br>'+
+    '<strong>字幕：</strong>突出"车辆特征""AI选车""方言看车""场景路线"<br>'+
+    '<strong>需要展示的结果：</strong>用户完成一次完整的看车选车流程<br>'+
+    '<strong>所需素材：</strong>网站真实录屏（全流程）<br>'+
+    '<strong>注意：</strong>必须真实录屏，展示实际操作过程，不用动画示意</div>'
+  },
   features:{
     title:'车辆特征 · 场景化解读',duration:'55s',
     spec:'<h4>视频信息</h4>'+
