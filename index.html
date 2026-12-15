@@ -145,24 +145,32 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica 
 .route-step strong{color:#C8161D}
 
 /* 视频弹窗 */
-.video-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;padding:20px}
+.video-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:16px}
 .video-modal.show{display:flex}
-.video-modal-content{background:#fff;border-radius:14px;width:100%;max-width:380px;overflow:hidden}
-.video-modal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee}
-.video-modal-title{font-size:14px;font-weight:700}
-.video-close{font-size:18px;color:#999;cursor:pointer}
-.video-player{height:200px;background:linear-gradient(135deg,#1a1a1a,#2d2d2d);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-.video-play-btn{width:50px;height:50px;border-radius:50%;background:rgba(200,22,29,.9);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;cursor:pointer}
-.video-play-btn:active{transform:scale(.9)}
-.video-duration-tag{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:2px 8px;border-radius:4px}
-.video-status{position:absolute;bottom:10px;color:rgba(255,255,255,.6);font-size:11px}
-.video-spec{padding:14px 16px;max-height:300px;overflow-y:auto}
-.video-spec h4{font-size:13px;font-weight:700;margin-bottom:8px;color:#C8161D}
-.video-spec-row{display:flex;gap:8px;margin-bottom:6px;font-size:12px}
-.video-spec-label{color:#999;flex-shrink:0;width:70px}
-.video-spec-val{color:#333;flex:1}
-.video-spec-narration{background:#FAFAFA;border-radius:8px;padding:10px;margin-top:8px;font-size:12px;color:#555;line-height:1.6}
-.video-spec-narration strong{color:#C8161D}
+.video-modal-content{background:#1a1a1a;border-radius:14px;width:100%;max-width:380px;overflow:hidden;position:relative}
+.video-modal-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.video-modal-title{font-size:13px;font-weight:700;color:#fff}
+.video-close{font-size:18px;color:rgba(255,255,255,.6);cursor:pointer;padding:4px}
+/* 动画播放器 */
+.video-stage{height:260px;position:relative;overflow:hidden;background:#0d0d0d}
+.video-scene{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;opacity:0;transition:opacity .4s ease}
+.video-scene.active{opacity:1}
+.video-scene-bg{position:absolute;top:0;left:0;right:0;bottom:0;opacity:.15}
+.video-scene-icon{font-size:42px;margin-bottom:10px;position:relative;z-index:2;animation:scenePop .5s ease}
+.video-scene-title{font-size:18px;font-weight:800;color:#fff;position:relative;z-index:2;margin-bottom:6px;animation:sceneSlide .5s ease .1s both}
+.video-scene-sub{font-size:13px;color:rgba(255,255,255,.7);position:relative;z-index:2;line-height:1.5;animation:sceneSlide .5s ease .2s both}
+.video-scene-key{display:inline-block;background:rgba(200,22,29,.3);color:#ff6b6b;font-size:11px;padding:3px 10px;border-radius:10px;margin-top:8px;position:relative;z-index:2;animation:sceneSlide .5s ease .3s both;font-weight:600}
+@keyframes scenePop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes sceneSlide{0%{transform:translateY(15px);opacity:0}100%{transform:translateY(0);opacity:1}}
+/* 进度条 */
+.video-progress{height:3px;background:rgba(255,255,255,.1);position:relative}
+.video-progress-bar{height:100%;background:linear-gradient(90deg,#C8161D,#E84149);transition:width .1s linear;width:0}
+/* 控制栏 */
+.video-controls{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#1a1a1a}
+.video-ctrl-btn{background:rgba(255,255,255,.1);border:none;color:#fff;font-size:11px;padding:5px 12px;border-radius:14px;cursor:pointer}
+.video-ctrl-btn:active{background:#C8161D}
+.video-scene-counter{font-size:11px;color:rgba(255,255,255,.5)}
+.video-duration-tag{font-size:11px;color:rgba(255,255,255,.4)}
 
 /* 提示条 */
 .notice{background:#FFFBEB;border-radius:8px;padding:8px 12px;font-size:11px;color:#92400E;margin-top:16px;text-align:center;line-height:1.5}
@@ -426,12 +434,13 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica 
       <span class="video-modal-title" id="vm-title">视频</span>
       <span class="video-close" onclick="closeVideo()">✕</span>
     </div>
-    <div class="video-player">
-      <div class="video-play-btn" onclick="alert('视频待制作，此处为播放位置示意')">▶</div>
-      <div class="video-duration-tag" id="vm-duration">--s</div>
-      <div class="video-status" id="vm-status">点击播放 · 视频待制作</div>
+    <div class="video-stage" id="video-stage"></div>
+    <div class="video-progress"><div class="video-progress-bar" id="video-progress-bar"></div></div>
+    <div class="video-controls">
+      <button class="video-ctrl-btn" id="video-replay-btn" onclick="replayVideo()">↻ 重播</button>
+      <span class="video-scene-counter" id="video-counter">1/1</span>
+      <span class="video-duration-tag" id="video-duration">--s</span>
     </div>
-    <div class="video-spec" id="vm-spec"></div>
   </div>
 </div>
 
@@ -538,96 +547,100 @@ function selectRoute(el,key){
 }
 
 // 视频弹窗
-const videos={
-  overview:{
-    title:'网站功能总览',duration:'50s',
-    spec:'<h4>视频信息</h4>'+
-    '<div class="video-spec-row"><div class="video-spec-label">对应模块</div><div class="video-spec-val">网站首页 / 整体</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">放置位置</div><div class="video-spec-val">首页"进入展厅"按钮下方</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">视频目的</div><div class="video-spec-val">展示网站整体能做什么，演示完整用户操作流程</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">时长</div><div class="video-spec-val">50秒</div></div>'+
-    '<div class="video-spec-narration"><strong>画面内容（按时间线）：</strong><br>'+
-    '0-8s：首页展示→点击"进入展厅"<br>'+
-    '8-16s：车辆特征→点击展开一个特点卡片<br>'+
-    '16-26s：AI选车→点击预设问题→AI分析→推荐结果<br>'+
-    '26-36s：营销创新→切换方言→切换路线<br>'+
-    '36-44s：回到首页，完整流程回顾<br>'+
-    '44-50s：字幕总结"看车·选车·用车，一站搞定"<br>'+
-    '<strong>操作动作：</strong>点击进入→浏览特征→AI提问→查看推荐→切换方言/路线<br>'+
-    '<strong>旁白：</strong>"从看车到选车，从了解到体验，AI全程帮你"<br>'+
-    '<strong>字幕：</strong>突出"车辆特征""AI选车""方言看车""场景路线"<br>'+
-    '<strong>需要展示的结果：</strong>用户完成一次完整的看车选车流程<br>'+
-    '<strong>所需素材：</strong>网站真实录屏（全流程）<br>'+
-    '<strong>注意：</strong>必须真实录屏，展示实际操作过程，不用动画示意</div>'
-  },
-  features:{
-    title:'车辆特征 · 场景化解读',duration:'55s',
-    spec:'<h4>视频信息</h4>'+
-    '<div class="video-spec-row"><div class="video-spec-label">对应模块</div><div class="video-spec-val">车辆特征</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">放置位置</div><div class="video-spec-val">车辆特征区块标题栏右侧</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">视频目的</div><div class="video-spec-val">用生活场景展示每个特点对用户有什么用</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">时长</div><div class="video-spec-val">55秒</div></div>'+
-    '<div class="video-spec-narration"><strong>画面内容（按时间线）：</strong><br>'+
-    '0-8s：通勤场景→续航710km，一周一充<br>'+
-    '8-16s：充电站场景→闪充5分钟充到70%<br>'+
-    '16-24s：全家上车→后排空间+后备箱展示<br>'+
-    '24-32s：高速行驶→安全配置+爆胎稳行<br>'+
-    '32-40s：堵车场景→辅助驾驶自动跟车<br>'+
-    '40-48s：露营场景→大床模式+按摩座椅<br>'+
-    '48-55s：字幕总结六大特点<br>'+
-    '<strong>旁白：</strong>每个特点配上"这对用户有什么用"的一句话总结<br>'+
-    '<strong>字幕：</strong>突出关键词如"一周一充""5分钟""730L"等<br>'+
-    '<strong>所需素材：</strong>页面截图+图标动画+场景图片切换<br>'+
-    '<strong>注意：</strong>不出现纯参数，每个画面配生活场景</div>'
-  },
-  ai:{
-    title:'AI选车助手 · 从需求到推荐',duration:'45s',
-    spec:'<h4>视频信息</h4>'+
-    '<div class="video-spec-row"><div class="video-spec-label">对应模块</div><div class="video-spec-val">AI智能选车助手</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">放置位置</div><div class="video-spec-val">AI选车区块标题栏右侧</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">视频目的</div><div class="video-spec-val">完整展示从输入需求到获得推荐的全流程</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">时长</div><div class="video-spec-val">45秒</div></div>'+
-    '<div class="video-spec-narration"><strong>画面内容（按时间线）：</strong><br>'+
-    '0-8s：打开AI选车页面，显示欢迎语<br>'+
-    '8-15s：点击预设问题"预算16万，通勤30公里"<br>'+
-    '15-22s：显示"AI正在分析..."动画<br>'+
-    '22-35s：推荐结果出现→EV 710km超越型，列出4条理由<br>'+
-    '35-45s：字幕总结"输入需求→AI分析→精准推荐"<br>'+
-    '<strong>操作动作：</strong>点击预设按钮→等待→查看推荐<br>'+
-    '<strong>旁白：</strong>"告诉AI你的需求，它帮你选出最合适的版本"<br>'+
-    '<strong>字幕：</strong>突出"预算""续航""推荐"等关键词<br>'+
-    '<strong>所需素材：</strong>网站真实录屏<br>'+
-    '<strong>注意：</strong>必须真实录屏，不用示意图</div>'
-  },
-  marketing:{
-    title:'营销创新 · 方言+场景沉浸看车',duration:'50s',
-    spec:'<h4>视频信息</h4>'+
-    '<div class="video-spec-row"><div class="video-spec-label">对应模块</div><div class="video-spec-val">汽车营销创新</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">放置位置</div><div class="video-spec-val">营销创新区块标题栏右侧</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">视频目的</div><div class="video-spec-val">展示方言和场景路线如何增强看车体验</div></div>'+
-    '<div class="video-spec-row"><div class="video-spec-label">时长</div><div class="video-spec-val">50秒</div></div>'+
-    '<div class="video-spec-narration"><strong>画面内容（按时间线）：</strong><br>'+
-    '0-10s：选择"四川话"方言→方言介绍文案出现<br>'+
-    '10-18s：方言文字配合语音朗读（待实现）<br>'+
-    '18-25s：切换到"周末家庭露营"路线<br>'+
-    '25-35s：展示路线三步骤：远程备车→大床模式→闪充<br>'+
-    '35-42s：切换景区试驾路线→展示云辇-C+辅助驾驶<br>'+
-    '42-50s：字幕总结"方言拉近距离，场景融入生活"<br>'+
-    '<strong>旁白：</strong>"用你熟悉的方言看车，用车融入你的生活"<br>'+
-    '<strong>字幕：</strong>突出方言关键词和路线特点<br>'+
-    '<strong>所需素材：</strong>网站录屏+方言语音（待实现）<br>'+
-    '<strong>注意：</strong>方言语音功能标记为"待实现"，视频中用文字展示</div>'
-  }
+// 视频场景数据
+const videoScenes={
+  overview:{title:'网站功能总览',duration:'50s',scenes:[
+    {icon:'🏠',title:'宋Ultra AI展厅',sub:'打开首页，点击进入展厅',key:'AI 沉浸式看车',bg:'#C8161D'},
+    {icon:'🚗',title:'车辆特征',sub:'六大特点，每个配生活场景',key:'点击展开详情',bg:'#2563EB'},
+    {icon:'🤖',title:'AI智能选车',sub:'输入需求，AI推荐最合适版本',key:'预算→推荐',bg:'#7C3AED'},
+    {icon:'🌶️',title:'方言看车',sub:'四川话/粤语/东北话介绍车型',key:'亲切接地气',bg:'#EA580C'},
+    {icon:'🏕️',title:'场景路线',sub:'露营/景区/通勤，车融入生活',key:'大床模式+闪充',bg:'#059669'},
+    {icon:'✅',title:'看车·选车·用车',sub:'从首页到选车，一站搞定',key:'完整流程',bg:'#C8161D'}
+  ]},
+  features:{title:'车辆特征 · 场景化解读',duration:'55s',scenes:[
+    {icon:'🔋',title:'续航710km',sub:'每天通勤30公里，跑五天还剩一半',key:'一周一充不焦虑',bg:'#2563EB'},
+    {icon:'⚡',title:'闪充5分钟',sub:'从10%充到70%，比你泡方便面还快',key:'5分钟=220公里',bg:'#F59E0B'},
+    {icon:'🏠',title:'B级大空间',sub:'轴距2840mm，一家五口跷二郎腿',key:'后备箱730L',bg:'#059669'},
+    {icon:'🛡️',title:'安全满配',sub:'7气囊+77%高强度钢，新手也安心',key:'140码爆胎稳住',bg:'#DC2626'},
+    {icon:'🤖',title:'智能驾驶',sub:'堵车自动跟车起步，不用一直踩油门',key:'像老司机一样开',bg:'#7C3AED'},
+    {icon:'💺',title:'舒适越级',sub:'座椅放倒变大床，开着按摩看星星',key:'露营比酒店舒服',bg:'#DB2777'},
+    {icon:'✅',title:'六大特点',sub:'每个特点都有对应的生活场景',key:'不只是参数',bg:'#C8161D'}
+  ]},
+  ai:{title:'AI选车助手 · 从需求到推荐',duration:'45s',scenes:[
+    {icon:'🤖',title:'AI选车助手',sub:'告诉我你的预算和用车场景',key:'不用翻参数表',bg:'#7C3AED'},
+    {icon:'👤',title:'用户输入需求',sub:'预算16万，通勤30公里，周末带娃',key:'点击预设问题',bg:'#2563EB'},
+    {icon:'⏳',title:'AI正在分析',sub:'匹配预算、续航、场景...查找最优版本',key:'智能匹配中',bg:'#F59E0B'},
+    {icon:'🎯',title:'推荐结果',sub:'EV 710km超越型 16.99万',key:'4条推荐理由',bg:'#C8161D'},
+    {icon:'✅',title:'精准推荐',sub:'输入需求→AI分析→获得推荐',key:'省心省力',bg:'#059669'}
+  ]},
+  marketing:{title:'方言+场景 · 沉浸看车',duration:'50s',scenes:[
+    {icon:'🌶️',title:'四川话看车',sub:'续航710公里，成都跑重庆打来回不得虚',key:'方言拉近距离',bg:'#EA580C'},
+    {icon:'🍵',title:'粤语看车',sub:'充电快到飞起，饮杯茶功夫搞掂',key:'亲切接地气',bg:'#059669'},
+    {icon:'🏕️',title:'周末露营路线',sub:'远程备车→大床模式→闪充回家',key:'车融入生活',bg:'#2563EB'},
+    {icon:'🏔️',title:'景区试驾路线',sub:'云辇-C过山路+辅助驾驶+16扬声器',key:'试驾变享受',bg:'#7C3AED'},
+    {icon:'🏙️',title:'日常通勤路线',sub:'一周一充+堵车辅助+远程备车',key:'代步轻松',bg:'#DB2777'},
+    {icon:'✅',title:'方言+场景',sub:'方言拉近距离，场景融入生活',key:'不只是展厅里的车',bg:'#C8161D'}
+  ]}
 };
+
+let videoTimer=null,videoCurrentScene=0,videoData=null;
+
 function showVideo(key){
-  const v=videos[key];
-  document.getElementById('vm-title').textContent=v.title;
-  document.getElementById('vm-duration').textContent=v.duration;
-  document.getElementById('vm-spec').innerHTML=v.spec;
+  videoData=videoScenes[key];
+  document.getElementById('vm-title').textContent=videoData.title;
+  document.getElementById('video-duration').textContent=videoData.duration;
+  videoCurrentScene=0;
+  renderScene();
   document.getElementById('video-modal').classList.add('show');
+  startVideoPlayback();
 }
+
+function renderScene(){
+  const stage=document.getElementById('video-stage');
+  const scene=videoData.scenes[videoCurrentScene];
+  stage.innerHTML='<div class="video-scene active">'+
+    '<div class="video-scene-bg" style="background:radial-gradient(circle at 50% 40%,'+scene.bg+',transparent)"></div>'+
+    '<div class="video-scene-icon">'+scene.icon+'</div>'+
+    '<div class="video-scene-title">'+scene.title+'</div>'+
+    '<div class="video-scene-sub">'+scene.sub+'</div>'+
+    '<div class="video-scene-key">'+scene.key+'</div>'+
+    '</div>';
+  document.getElementById('video-counter').textContent=(videoCurrentScene+1)+'/'+videoData.scenes.length;
+  // 更新进度条
+  const progress=((videoCurrentScene+1)/videoData.scenes.length*100);
+  document.getElementById('video-progress-bar').style.width=progress+'%';
+}
+
+function startVideoPlayback(){
+  clearInterval(videoTimer);
+  const sceneDuration=8000; // 每个场景8秒
+  videoTimer=setInterval(function(){
+    videoCurrentScene++;
+    if(videoCurrentScene>=videoData.scenes.length){
+      clearInterval(videoTimer);
+      videoCurrentScene=videoData.scenes.length-1;
+      return;
+    }
+    // 淡出当前场景
+    const stage=document.getElementById('video-stage');
+    const old=stage.querySelector('.video-scene');
+    if(old)old.classList.remove('active');
+    // 渲染新场景
+    setTimeout(function(){
+      renderScene();
+    },300);
+  },sceneDuration);
+}
+
+function replayVideo(){
+  videoCurrentScene=0;
+  renderScene();
+  startVideoPlayback();
+}
+
 function closeVideo(e){
   if(e&&e.target!==document.getElementById('video-modal'))return;
+  clearInterval(videoTimer);
   document.getElementById('video-modal').classList.remove('show');
 }
 </script>
