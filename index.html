@@ -164,7 +164,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica 
 @keyframes sceneSlide{0%{transform:translateY(15px);opacity:0}100%{transform:translateY(0);opacity:1}}
 /* 进度条 */
 .video-progress{height:3px;background:rgba(255,255,255,.1);position:relative}
-.video-progress-bar{height:100%;background:linear-gradient(90deg,#C8161D,#E84149);transition:width .1s linear;width:0}
+.video-progress-bar{height:100%;background:linear-gradient(90deg,#C8161D,#E84149);width:0;transition:width 3s linear}
 /* 控制栏 */
 .video-controls{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#1a1a1a}
 .video-ctrl-btn{background:rgba(255,255,255,.1);border:none;color:#fff;font-size:11px;padding:5px 12px;border-radius:14px;cursor:pointer}
@@ -439,7 +439,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica 
     <div class="video-controls">
       <button class="video-ctrl-btn" id="video-replay-btn" onclick="replayVideo()">↻ 重播</button>
       <span class="video-scene-counter" id="video-counter">1/1</span>
-      <span class="video-duration-tag" id="video-duration">--s</span>
+      <span class="video-duration-tag" id="video-duration">▶ 播放中</span>
     </div>
   </div>
 </div>
@@ -588,7 +588,7 @@ let videoTimer=null,videoCurrentScene=0,videoData=null;
 function showVideo(key){
   videoData=videoScenes[key];
   document.getElementById('vm-title').textContent=videoData.title;
-  document.getElementById('video-duration').textContent=videoData.duration;
+  document.getElementById('video-duration').textContent='▶ 播放中';
   videoCurrentScene=0;
   renderScene();
   document.getElementById('video-modal').classList.add('show');
@@ -606,19 +606,29 @@ function renderScene(){
     '<div class="video-scene-key">'+scene.key+'</div>'+
     '</div>';
   document.getElementById('video-counter').textContent=(videoCurrentScene+1)+'/'+videoData.scenes.length;
-  // 更新进度条
+  // 进度条：先归零再动画到当前进度
+  const bar=document.getElementById('video-progress-bar');
   const progress=((videoCurrentScene+1)/videoData.scenes.length*100);
-  document.getElementById('video-progress-bar').style.width=progress+'%';
+  bar.style.transition='none';
+  bar.style.width=((videoCurrentScene)/videoData.scenes.length*100)+'%';
+  // 强制重绘后恢复过渡
+  void bar.offsetWidth;
+  bar.style.transition='width 3s linear';
+  bar.style.width=progress+'%';
 }
 
 function startVideoPlayback(){
   clearInterval(videoTimer);
-  const sceneDuration=8000; // 每个场景8秒
+  const sceneDuration=3000; // 每个场景3秒
   videoTimer=setInterval(function(){
     videoCurrentScene++;
     if(videoCurrentScene>=videoData.scenes.length){
       clearInterval(videoTimer);
-      videoCurrentScene=videoData.scenes.length-1;
+      // 播放结束，显示重播提示
+      const stage=document.getElementById('video-stage');
+      stage.querySelector('.video-scene-sub').innerHTML='播放完毕 · 点击「重播」再看一次';
+      document.getElementById('video-counter').textContent='完';
+      document.getElementById('video-duration').textContent='✓ 播放完毕';
       return;
     }
     // 淡出当前场景
@@ -634,6 +644,7 @@ function startVideoPlayback(){
 
 function replayVideo(){
   videoCurrentScene=0;
+  document.getElementById('video-duration').textContent='▶ 播放中';
   renderScene();
   startVideoPlayback();
 }
